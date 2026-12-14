@@ -2219,13 +2219,14 @@ h3 {
   .demo-bar h1 { flex-basis:100%; margin:0; font-size:14px; letter-spacing:.2em; text-align:center; color:var(--bright); }
   .demo-bar span { flex-basis:100%; max-width:560px; margin:0 auto; text-align:center; }
   .demo-bar button, #ai button { font:inherit; color:var(--bright); background:var(--surface); border:1px solid var(--keyline); border-radius:8px; padding:6px 12px; min-height:36px; cursor:pointer; }
-  #ai-open { position:fixed; right:16px; bottom:16px; z-index:60; font:inherit; font-weight:600; color:#14101f; background:var(--accent); border:0; border-radius:999px; padding:12px 18px; min-height:44px; cursor:pointer; }
-  #ai { position:fixed; right:16px; bottom:72px; z-index:60; width:min(360px, calc(100vw - 32px)); max-height:70vh; overflow:auto; background:var(--panel); color:var(--ink); border:1px solid var(--keyline); border-radius:12px; padding:14px; font-size:14px; }
+  #ai-open { position:fixed; left:16px; bottom:16px; z-index:60; font:inherit; font-weight:600; color:#14101f; background:var(--accent); border:0; border-radius:999px; padding:12px 18px; min-height:44px; cursor:pointer; }
+  #ai { position:fixed; left:16px; bottom:72px; z-index:60; width:min(360px, calc(100vw - 32px)); max-height:70vh; overflow:auto; background:var(--panel); color:var(--ink); border:1px solid var(--keyline); border-radius:12px; padding:14px; font-size:14px; }
   #ai[hidden] { display:none; }
   #ai input { width:100%; font:inherit; color:var(--bright); background:var(--canvas); border:1px solid var(--keyline); border-radius:8px; padding:8px 10px; min-height:40px; margin:6px 0; }
   #ai p { margin:8px 0 0; }
   #ai .quiet { color:var(--muted); font-size:13px; }
   #ai .slot { border-left:3px solid var(--accent); padding:4px 8px; background:var(--surface); }
+  body:has(.notes-dock[open]) #ai-open { display:none; }
   body[data-route="/setup"] #ai-open, body[data-route="/resources"] #ai-open { display:none; }
 </style>
 </head>
