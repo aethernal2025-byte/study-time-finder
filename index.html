@@ -3510,7 +3510,7 @@ function DayHorizon({ blocks, assessments, date, now, isPlanned, model, clockRea
                                                         setSelectedId(block.id);
                                                     }
                                                 }, "aria-label": `${block.title}, ${(0, scheduler_1.formatClock)(block.startMinutes)} to ${(0, scheduler_1.formatClock)(block.endMinutes)}${recovery ? ", protected recovery time" : ""}`, children: [(0, jsx_runtime_1.jsx)("span", { children: block.title }), (0, jsx_runtime_1.jsx)("small", { children: (0, scheduler_1.formatClock)(block.startMinutes) })] }, `${block.id}-${interval.start}`));
-                                        }), bedtime !== undefined && bedtime.start <= 1440 ? ((0, jsx_runtime_1.jsx)("div", { className: "horizon-bedtime", style: { left: `${(bedtime.start - 360) / 1080 * 100}%` }, "aria-hidden": "true", children: (0, jsx_runtime_1.jsx)("span", { children: "BEDTIME" }) })) : null, today && minute >= 360 && minute <= 1440 ? ((0, jsx_runtime_1.jsx)("div", { className: "horizon-now", style: { left: `${(minute - 360) / 1080 * 100}%` }, "aria-label": `Now, ${(0, scheduler_1.formatClock)(minute)}`, children: (0, jsx_runtime_1.jsx)("span", { children: "NOW" }) })) : null] })] }) }), dragNotice === null ? null : ((0, jsx_runtime_1.jsx)("p", { className: "drag-notice", role: "status", children: dragNotice.text }, dragNotice.id)), (0, jsx_runtime_1.jsxs)("div", { className: "timeline-key", children: [(0, jsx_runtime_1.jsxs)("span", { children: [(0, jsx_runtime_1.jsx)("i", { className: "key-study" }), " Study & class"] }), (0, jsx_runtime_1.jsxs)("span", { children: [(0, jsx_runtime_1.jsx)("i", { className: "key-context" }), " Work & everyday life"] }), (0, jsx_runtime_1.jsxs)("span", { children: [(0, jsx_runtime_1.jsx)("i", { className: "key-recovery" }), " Recovery stays protected"] }), bedtime === undefined ? null : (0, jsx_runtime_1.jsxs)("span", { children: [(0, jsx_runtime_1.jsx)("i", { className: "key-bedtime" }), " Bedtime ", (0, scheduler_1.formatClock)(bedtime.clock)] }), (0, jsx_runtime_1.jsx)("button", { className: "text-control", type: "button", onClick: onShowList, children: "Plain block list \u2197" })] })] })] }));
+                                        }), bedtime === undefined ? null : ((0, jsx_runtime_1.jsx)("div", { className: "horizon-bedtime", style: { left: `${(Math.min(bedtime.start, 1440) - 360) / 1080 * 100}%` }, "aria-hidden": "true", children: (0, jsx_runtime_1.jsx)("span", { children: bedtime.start > 1440 ? `BEDTIME ${(0, scheduler_1.formatClock)(bedtime.clock)} →` : "BEDTIME" }) })), today && minute >= 360 && minute <= 1440 ? ((0, jsx_runtime_1.jsx)("div", { className: "horizon-now", style: { left: `${(minute - 360) / 1080 * 100}%` }, "aria-label": `Now, ${(0, scheduler_1.formatClock)(minute)}`, children: (0, jsx_runtime_1.jsx)("span", { children: "NOW" }) })) : null] })] }) }), dragNotice === null ? null : ((0, jsx_runtime_1.jsx)("p", { className: "drag-notice", role: "status", children: dragNotice.text }, dragNotice.id)), (0, jsx_runtime_1.jsxs)("div", { className: "timeline-key", children: [(0, jsx_runtime_1.jsxs)("span", { children: [(0, jsx_runtime_1.jsx)("i", { className: "key-study" }), " Study & class"] }), (0, jsx_runtime_1.jsxs)("span", { children: [(0, jsx_runtime_1.jsx)("i", { className: "key-context" }), " Work & everyday life"] }), (0, jsx_runtime_1.jsxs)("span", { children: [(0, jsx_runtime_1.jsx)("i", { className: "key-recovery" }), " Recovery stays protected"] }), bedtime === undefined ? null : (0, jsx_runtime_1.jsxs)("span", { children: [(0, jsx_runtime_1.jsx)("i", { className: "key-bedtime" }), " Bedtime ", (0, scheduler_1.formatClock)(bedtime.clock)] }), (0, jsx_runtime_1.jsx)("button", { className: "text-control", type: "button", onClick: onShowList, children: "Plain block list \u2197" })] })] })] }));
 }
 
 },function(module,exports,__r){"use strict";
@@ -26662,14 +26662,18 @@ function loadModel() {
 
 function readMinutes(text) {
   const t = text.toLowerCase();
-  if (/hour and a half|1\.5 ?(hours|hrs|h)\b/.test(t)) return 90;
-  if (/half (an )?hour/.test(t)) return 30;
-  const h = t.match(/(\d+(?:\.\d+)?)\s*-?\s*(hours?|hrs?|h)\b/), m = t.match(/(\d+)\s*-?\s*(minutes?|mins?|m)\b/);
+  if (/hour and a half|hora y media|1\.5 ?(hours|hrs|horas|h)\b/.test(t)) return 90;
+  if (/half (an )?hour|media hora/.test(t)) return 30;
+  const h = t.match(/(\d+(?:\.\d+)?)\s*-?\s*(hours?|hrs?|horas?|h)\b/), m = t.match(/(\d+)\s*-?\s*(minutes?|mins?|minutos?|m)\b/);
   const total = (h ? Math.round(parseFloat(h[1]) * 60) : 0) + (m ? +m[1] : 0);
-  return total || (/\b(an|one) hour\b/.test(t) ? 60 : null);
+  return total || (/\b(an|one) hour\b|\buna hora\b/.test(t) ? 60 : null);
 }
 
+const SPANISH = [["morning", /\b(?:en|por|de) la ma(?:ñ|n)ana\b/i], ["afternoon", /\b(?:en|por|de) la tarde\b/i], ["evening", /\b(?:(?:en|por|de) la|esta) noche\b/i]];
+
 async function readPeriod(text) {
+  const spanish = SPANISH.find(([, pattern]) => pattern.test(text));
+  if (spanish) return { period: spanish[0], how: "you named it" };
   const named = text.match(/\b(morning|afternoon|evening|tonight|night)\b/i);
   if (named) return { period: /morning|afternoon|evening/i.exec(named[0])?.[0].toLowerCase() || "evening", how: "you named it" };
   const q = await vector(text.replace(/\d+(\.\d+)?\s*(hours?|hrs?|minutes?|mins?)\b|half an hour|an hour( and a half)?/gi, " ").trim() || text);
@@ -26700,8 +26704,13 @@ function slots(minutes, [from, to], busy) {
 }
 
 // "after dinner" or "before work" points at a block on the open day.
+const SPANISH_WORDS = { desayuno: "breakfast", almuerzo: "lunch", comida: "lunch", cena: "dinner", trabajo: "work", turno: "work" };
+const toEnglish = text => text.toLowerCase()
+  .replace(/\bdespu[eé]s (?:de la|del|de mi|de) (desayuno|almuerzo|comida|cena|trabajo|turno)\b/g, (all, word) => "after " + SPANISH_WORDS[word])
+  .replace(/\bantes (?:de la|del|de mi|de) (desayuno|almuerzo|comida|cena|trabajo|turno)\b/g, (all, word) => "before " + SPANISH_WORDS[word]);
+
 function readAnchor(text, busy, date) {
-  const hit = text.toLowerCase().match(/\b(after|before)\s+(?:(?:my|the)\s+)?(breakfast|lunch|dinner|work|job|shift)\b/);
+  const hit = toEnglish(text).match(/\b(after|before)\s+(?:(?:my|the)\s+)?(breakfast|lunch|dinner|work|job|shift)\b/);
   if (!hit) return null;
   const word = hit[2] === "job" || hit[2] === "shift" ? "work" : hit[2];
   const matches = busy.filter(b => b[3] === date && b[2].toLowerCase().includes(word));
@@ -26721,9 +26730,14 @@ $("ai-form").addEventListener("submit", async e => {
   if (!text) return;
   try { await loadModel(); } catch { return; }
   const d = new Date();
-  const date = window.aethernalDemo.date() || `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const date = window.aethernalDemo.date() || today;
   const busy = busyOn(date);
   const out = $("ai-out");
+  if (date < today) return out.replaceChildren(line("That day is over. Open today or a later day, then ask again."));
+  // Today starts from the next quarter hour.
+  const earliest = date === today ? Math.ceil((d.getHours() * 60 + d.getMinutes()) / 15) * 15 : 0;
+  const open = ([from, to]) => [Math.max(from, earliest), to];
   if (!busy.some(b => b[3] === date)) return out.replaceChildren(line("That day isn’t built yet. Open it in the calendar, build the week, then ask again."));
   const asked = readMinutes(text), minutes = Math.min(240, Math.max(15, asked || 30));
   const anchor = readAnchor(text, busy, date);
@@ -26732,9 +26746,9 @@ $("ai-form").addEventListener("submit", async e => {
   const spoken = anchor ? anchor.label : period === "any" ? "at any time" : "in the " + period;
   const when = new Date(date + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
   const result = [line(`${minutes} minutes ${spoken} on ${when} (${how}).` + (asked ? "" : " You gave no length, so I assumed 30 minutes."), "quiet")];
-  let found = slots(minutes, window_, busy);
-  if (!found.length && (anchor || period !== "any")) { result.push(line("Nothing that long is open then. Other times that day:")); found = slots(minutes, PERIODS.any, busy); }
-  if (!found.length) result.push(line("No open time that long on this day. Sleep, meals and rest stay put."));
+  let found = slots(minutes, open(window_), busy);
+  if (!found.length && (anchor || period !== "any")) { result.push(line(window_[1] <= earliest ? "That time has already passed today. Later times:" : "Nothing that long is open then. Other times that day:")); found = slots(minutes, open(PERIODS.any), busy); }
+  if (!found.length) result.push(line((earliest ? "No open time that long is left today." : "No open time that long on this day.") + " Sleep, meals and rest stay put."));
   for (const [a, b] of found) result.push(line(`${nice(a)} to ${nice(b)}`, "slot"));
   out.replaceChildren(...result);
 });
